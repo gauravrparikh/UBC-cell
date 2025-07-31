@@ -4,10 +4,13 @@ import torch
 import numpy as np
 from torch.utils.data import TensorDataset, DataLoader
 from protopnet.visualization import KeyReturningDict
+import pandas as pd
 
-DEFAULT_DATA_PATH = "/usr/xtmp/jcd97/datasets/mini_data.h5ad" #"/usr/xtmp/UBC2025/data/human_cell_atlas.h5ad"
-label_column = 'cell_type'
-n_top_genes = 100_000
+# DEFAULT_DATA_PATH = "/usr/xtmp/UBC2025/data/human_cell_atlas.h5ad" 
+# PROCESSED_DATA_PATH = "/usr/xtmp/UBC2025/data/Processed_Human_Cell_Atlas.csv"
+# LABELS_PATH = "/home/users/jcd97/code/ubc_bootcamp/Processed_Human_Cell_Atlas_labels.csv"
+# label_column = 'cluster_id'
+n_top_genes = 10_000
 
 def load_data(data_path):
     """
@@ -50,7 +53,7 @@ def preprocess_data(adata):
 
 def train_dataloaders(
     # data_path: Union[str, pathlib.Path] = os.environ.get("CUB200_DIR", "CUB_200_2011"),
-    data_path="/usr/xtmp/lam135/datasets/CUB_200_2011_2/",
+    data_path="/usr/xtmp/jcd97/datasets/mini_data.h5ad",
     train_dir: str = "train",
     val_dir: str = "validation",
     image_size=(224, 224),
@@ -68,21 +71,26 @@ def train_dataloaders(
         # "MGE interneuron", 
         # "Astrocyte", 
         # "Amygdala excitatory"
-    ]
+    ],
+    label_column='cell_type'
 ):
 
     print("About to run load")
-    all_data = load_data(DEFAULT_DATA_PATH)
+    all_data = load_data(data_path)
+    # all_data = pd.read_csv(DEFAULT_DATA_PATH)
     print("About to run preprocess")
     all_data = preprocess_data(all_data)
-    print("Finished Pre-processing")
+    # print("Finished Pre-processing")
     # np.save("/usr/xtmp/UBC2025/data/human_cell_atlas_processed_X.npy", all_data.X)
     # np.save("/usr/xtmp/UBC2025/data/human_cell_atlas_processed_y.npy", all_data.obs[label_column])
     # print("Saved objects")
 
+    # y_names = torch.tensor(pd.read_csv(LABELS_PATH)['cluster_id'].values)
+    y_names = all_data.obs[label_column]
+    # del all_data
+    # all_data_X = torch.tensor(pd.read_csv(PROCESSED_DATA_PATH, header=None).values).float()
     all_data_X = torch.tensor(all_data.X.toarray()).float()
     
-    y_names = all_data.obs[label_column]
     kept_samples = ~y_names.isin(excluded_classes)
     print(f"Before exclusion: {y_names.shape}, {np.unique(y_names)}")
     y_names = y_names[kept_samples]
