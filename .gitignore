@@ -5,3 +5,4 @@ PaCMAP
 *.tsv.gz
 *.zip
 *.gz
+*.venv
