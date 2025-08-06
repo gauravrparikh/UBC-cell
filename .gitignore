@@ -2,3 +2,5 @@
 *.h5ad
 *.hdf5
 PaCMAP
+*.tsv.gz
+*.zip
