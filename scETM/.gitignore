@@ -1,0 +1,14 @@
+results
+scETM.egg-info
+__pycache__
+generate_script.ipynb
+scripts/eval.py
+*.sh
+*.csv
+build
+dist
+logs
+data
+scripts/*.ipynb
+scripts/*.zip
+scripts/heatmap_fig/AD
